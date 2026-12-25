@@ -1,0 +1,29 @@
+name: Napravi ChesOS ISO
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - build-chesos.sh
+      - .github/workflows/build.yml
+
+permissions:
+  contents: read
+
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build u Debianu 13
+        run: |
+          docker run --rm --privileged -v "$PWD:/w" -w /w debian:trixie bash build-chesos.sh
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ChesOS-ISO
+          path: chesos-build.*/*.iso
+          compression-level: 0
+          if-no-files-found: error
